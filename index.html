@@ -70,6 +70,7 @@ nav.tabs button.on{background:var(--yellow)}
 .saverow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .saverow .btn{flex:0 0 auto;min-height:44px;padding:6px 10px;font-size:13px}
 .saverow{flex-wrap:wrap}
+.btn[hidden]{display:none!important}
 .saverow span{font-size:12px;color:var(--sub);font-weight:700}
 .board{position:relative;border:1px solid var(--edge);background:var(--paper2);
   display:flex;justify-content:center;align-items:flex-start;min-height:200px;overflow:hidden}
@@ -187,7 +188,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
       <div class="seg" id="sl-size"><button data-v="6">6×6</button><button data-v="8">8×8</button><button data-v="10">10×10</button></div>
     </div>
     <div class="status"><span>Time</span><b id="sl-time">0:00</b><span class="best" id="sl-best"></span><span class="tag" id="sl-tag"></span><button class="qbtn" data-help="sl">？</button></div>
-    <div class="saverow"><button class="btn" id="sl-save"><small>SAVE</small>セーブ</button><button class="btn" id="sl-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="sl-reset"><small>RESET</small>最初から</button><span id="sl-saveinfo">セーブなし</span></div>
+    <div class="saverow"><button class="btn" id="sl-save"><small>SAVE</small>セーブ</button><button class="btn" id="sl-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="sl-reset"><small>RESET</small>最初から</button><button class="btn" id="sl-commit" hidden><small>FIX</small>確定</button><span id="sl-saveinfo">セーブなし</span></div>
     <div class="board" id="sl-board" data-noptr><canvas id="s-canvas"></canvas>
       <div class="busy" id="sl-busy"><div class="spin"></div><div>問題を作っています…<br><small>答えが1つに決まるか確かめています</small></div></div>
     </div>
@@ -212,7 +213,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
       <div class="seg" id="my-size"><button data-v="6">6×6</button><button data-v="8">8×8</button><button data-v="10">10×10</button></div>
     </div>
     <div class="status"><span>Time</span><b id="my-time">0:00</b><span class="best" id="my-best"></span><span class="tag" id="my-tag"></span><button class="qbtn" data-help="my">？</button></div>
-    <div class="saverow"><button class="btn" id="my-save"><small>SAVE</small>セーブ</button><button class="btn" id="my-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="my-reset"><small>RESET</small>最初から</button><span id="my-saveinfo">セーブなし</span></div>
+    <div class="saverow"><button class="btn" id="my-save"><small>SAVE</small>セーブ</button><button class="btn" id="my-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="my-reset"><small>RESET</small>最初から</button><button class="btn" id="my-commit" hidden><small>FIX</small>確定</button><span id="my-saveinfo">セーブなし</span></div>
     <div class="board" id="my-board" data-noptr><canvas id="y-canvas"></canvas>
       <div class="busy" id="my-busy"><div class="spin"></div><div>問題を作っています…<br><small>答えが1つに決まるか確かめています（10×10は少し時間がかかります）</small></div></div>
     </div>
@@ -225,7 +226,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
       <div class="seg tapsel" id="nr-tap"><span>タップで</span><button data-v="black">■ 黒く塗る</button><button data-v="dot">・ 白の印</button></div>
     </div>
     <div class="status"><span>Time</span><b id="nr-time">0:00</b><span class="best" id="nr-best"></span><span class="tag" id="nr-tag"></span><button class="qbtn" data-help="nr">？</button></div>
-    <div class="saverow"><button class="btn" id="nr-save"><small>SAVE</small>セーブ</button><button class="btn" id="nr-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="nr-reset"><small>RESET</small>最初から</button><span id="nr-saveinfo">セーブなし</span></div>
+    <div class="saverow"><button class="btn" id="nr-save"><small>SAVE</small>セーブ</button><button class="btn" id="nr-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="nr-reset"><small>RESET</small>最初から</button><button class="btn" id="nr-commit" hidden><small>FIX</small>確定</button><span id="nr-saveinfo">セーブなし</span></div>
     <div class="board" id="nr-board" data-noptr><canvas id="r-canvas"></canvas>
       <div class="busy" id="nr-busy"><div class="spin"></div><div>問題を作っています…<br><small>答えが1つに決まるか確かめています（10×10は少し時間がかかります）</small></div></div>
     </div>
@@ -254,7 +255,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
         <li>辺をタップ＝線（もう一度で×、もう一度で消す）。指2本で拡大・指でずらしても線は引かれません</li>
         <li>盤目は最初から薄く出ています。線を引いて、もう引けなくなった辺（線が2本集まった点から出る辺・数字の数だけ線を引き終えたマスの辺・どこにもつながらない行き止まりの辺）の盤目は自動で消えます。線を引くと輪が閉じてしまう辺には×が出て、線は引けません（答えが完成する最後の1本は引けます）</li>
         <li>「×」モードでタップ＝線が来ない印（線モードでも、線をもう一度タップすると×）</li>
-        <li><b>セーブ</b>＝今の盤面を覚える。セーブした時に最後に触った所に<b>黄色の番号札</b>（1・2…）が付きます。<b>戻る</b>＝最後のセーブまで一気に戻る（もう一度押すと、その前のセーブへ）。戻ったあとの「一手戻す」は、セーブより前の手を1つずつ戻します（「戻る」自体は取り消せません）。セーブより後に引いた線は切れ目のある線（縞）で出ます（仮定を試すときに便利）</li>
+        <li><b>セーブ</b>＝今の盤面を覚える。セーブした時に最後に触った所に<b>黄色の番号札</b>（1・2…）が付きます。<b>戻る</b>＝最後のセーブまで一気に戻る（もう一度押すと、その前のセーブへ）。戻ったあとの「一手戻す」は、セーブより前の手を1つずつ戻します（「戻る」自体は取り消せません）。<b>確定</b>＝今の盤面のままセーブを全部消す（札と縞が消えます）。セーブより後に引いた線は切れ目のある線（縞）で出ます（仮定を試すときに便利）</li>
         <li>数字の線が多すぎる・×が多すぎるマスは黄色になります</li>
       </ul>
       <p><b>マインスイーパー</b>：地雷のないマスを全部開けばクリア。数字は周りの8マスにある地雷の数。</p>
@@ -706,7 +707,15 @@ function slSaveInfo() {
   const g = S.sl.game, n = g && g.saves ? g.saves.length : 0;
   $('sl-saveinfo').textContent = n ? 'セーブ ' + n + 'こ' : 'セーブなし';
   $('sl-load').disabled = !n;
+  $('sl-commit').hidden = !n;
 }
+// 確定：今の盤面のまま、セーブ（札・縞）を全部消す
+$('sl-commit').onclick = () => {
+  const g = S.sl.game; if (!g || !g.saves || !g.saves.length) return;
+  confirmBox('今の盤面で確定して、セーブ' + g.saves.length + 'こを全部消しますか？<br><small>盤面はそのまま。黄色の札と縞が消えます。消したセーブは戻せません。</small>', () => {
+    g.saves = []; save(); slSaveInfo(); slDraw(); toast('確定しました（セーブを消しました）', 1600);
+  });
+};
 const sameMarks = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 // セーブしたときに最後に触った線（マス）
 const lastAt = (g) => { const u = g.undo[g.undo.length - 1]; return u && u.length ? u[u.length - 1][0] : -1; };
@@ -1096,7 +1105,15 @@ function mySaveInfo() {
   const g = S.my.game, n = g && g.saves ? g.saves.length : 0;
   $('my-saveinfo').textContent = n ? 'セーブ ' + n + 'こ' : 'セーブなし';
   $('my-load').disabled = !n;
+  $('my-commit').hidden = !n;
 }
+// 確定：今の盤面のまま、セーブ（札・縞）を全部消す
+$('my-commit').onclick = () => {
+  const g = S.my.game; if (!g || !g.saves || !g.saves.length) return;
+  confirmBox('今の盤面で確定して、セーブ' + g.saves.length + 'こを全部消しますか？<br><small>盤面はそのまま。黄色の札と縞が消えます。消したセーブは戻せません。</small>', () => {
+    g.saves = []; save(); mySaveInfo(); myDraw(); toast('確定しました（セーブを消しました）', 1600);
+  });
+};
 $('my-save').onclick = () => {
   const g = S.my.game; if (!g || g.done) return;
   if (!g.saves) g.saves = [];
@@ -1340,7 +1357,15 @@ function nrSaveInfo() {
   const g = S.nr.game, n = g && g.saves ? g.saves.length : 0;
   $('nr-saveinfo').textContent = n ? 'セーブ ' + n + 'こ' : 'セーブなし';
   $('nr-load').disabled = !n;
+  $('nr-commit').hidden = !n;
 }
+// 確定：今の盤面のまま、セーブ（札・縞）を全部消す
+$('nr-commit').onclick = () => {
+  const g = S.nr.game; if (!g || !g.saves || !g.saves.length) return;
+  confirmBox('今の盤面で確定して、セーブ' + g.saves.length + 'こを全部消しますか？<br><small>盤面はそのまま。黄色の札と縞が消えます。消したセーブは戻せません。</small>', () => {
+    g.saves = []; save(); nrSaveInfo(); nrDraw(); toast('確定しました（セーブを消しました）', 1600);
+  });
+};
 $('nr-save').onclick = () => {
   const g = S.nr.game; if (!g || g.done) return;
   if (!g.saves) g.saves = [];

@@ -596,8 +596,9 @@ function slDraw() {
   // セーブした場所に番号札
   if (!g.done && g.saves) g.saves.forEach((sp2, i) => {
     if (sp2.at == null || sp2.at < 0) return;
-    const [x1, y1, x2, y2] = ex(sp2.at);
-    drawSaveBadge(ctx, (X(x1) + X(x2)) / 2, (Y(y1) + Y(y2)) / 2, i + 1, cs);
+    // 札は辺の真ん中（×の場所）でなく、端の点のそば（2割の所）に小さく置く＝×・線・数字が隠れない
+    const [x1, y1, x2, y2] = ex(sp2.at), t = 0.2;
+    drawSaveBadge(ctx, X(x1) + (X(x2) - X(x1)) * t, Y(y1) + (Y(y2) - Y(y1)) * t, i + 1, cs, Math.max(7, cs * 0.13));
   });
 }
 
@@ -710,8 +711,8 @@ const sameMarks = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[
 // セーブしたときに最後に触った線（マス）
 const lastAt = (g) => { const u = g.undo[g.undo.length - 1]; return u && u.length ? u[u.length - 1][0] : -1; };
 // セーブした場所の札（黄色の四角に番号）
-function drawSaveBadge(ctx, x, y, n, cs) {
-  const r = Math.max(10, cs * 0.2);
+function drawSaveBadge(ctx, x, y, n, cs, rr) {
+  const r = rr || Math.max(10, cs * 0.2);
   ctx.fillStyle = C.hl; ctx.strokeStyle = C.onHl; ctx.lineWidth = 2;
   ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.strokeRect(x - r, y - r, 2 * r, 2 * r);
   ctx.fillStyle = C.onHl; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -985,8 +986,9 @@ function myDraw() {
   // セーブした場所に番号札
   if (!g.done && g.saves) g.saves.forEach((sp2, i) => {
     if (sp2.at == null || sp2.at < 0) return;
-    const [x1, y1, x2, y2] = ex(sp2.at);
-    drawSaveBadge(ctx, (X(x1) + X(x2)) / 2, (Y(y1) + Y(y2)) / 2, i + 1, cs);
+    // 札は辺の真ん中（×の場所）でなく、端の点のそば（2割の所）に小さく置く＝×・線・数字が隠れない
+    const [x1, y1, x2, y2] = ex(sp2.at), t = 0.2;
+    drawSaveBadge(ctx, X(x1) + (X(x2) - X(x1)) * t, Y(y1) + (Y(y2) - Y(y1)) * t, i + 1, cs, Math.max(7, cs * 0.13));
   });
 }
 

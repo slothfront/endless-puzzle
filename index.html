@@ -703,7 +703,7 @@ const sameMarks = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[
 const lastAt = (g) => { const u = g.undo[g.undo.length - 1]; return u && u.length ? u[u.length - 1][0] : -1; };
 // セーブした場所の札（黄色の四角に番号）
 function drawSaveBadge(ctx, x, y, n, cs) {
-  const r = Math.max(8, cs * 0.17);
+  const r = Math.max(10, cs * 0.2);
   ctx.fillStyle = C.hl; ctx.strokeStyle = C.onHl; ctx.lineWidth = 2;
   ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.strokeRect(x - r, y - r, 2 * r, 2 * r);
   ctx.fillStyle = C.onHl; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1230,10 +1230,17 @@ function nrDraw() {
     const x = (c % g.W) * cs, y = ((c / g.W) | 0) * cs;
     if (bad[c]) { ctx.fillStyle = C.hl; ctx.fillRect(x, y, cs, cs); }
     if (g.marks[c] === 2) {
-      // セーブより後に塗った黒は紺（仮の黒）
-      ctx.fillStyle = g.done ? C.wall : (sp && sp[c] !== 2 ? C.wall2 : C.wall);
+      // セーブより後に塗ったマスは、同じ色に斜めの縞（仮の塗り）。色の濃さでなく模様で見分ける
+      ctx.fillStyle = C.wall;
       const m = bad[c] ? Math.max(3, cs * 0.12) : 0;
       ctx.fillRect(x + m, y + m, cs - 2 * m, cs - 2 * m);
+      if (!g.done && sp && sp[c] !== 2) {
+        ctx.save(); ctx.beginPath(); ctx.rect(x + m, y + m, cs - 2 * m, cs - 2 * m); ctx.clip();
+        ctx.strokeStyle = C.bg; ctx.lineWidth = Math.max(2, cs * 0.09);
+        const step = Math.max(6, cs * 0.25);
+        ctx.beginPath(); for (let k = -cs; k < cs * 2; k += step) { ctx.moveTo(x + k, y); ctx.lineTo(x + k + cs, y + cs); } ctx.stroke();
+        ctx.restore();
+      }
     } else if (g.marks[c] === 1 && !g.nums[c]) {
       ctx.fillStyle = sp && sp[c] !== 1 ? C.line2 : C.x;
       ctx.beginPath(); ctx.arc(x + cs / 2, y + cs / 2, Math.max(2.5, cs * 0.09), 0, 7); ctx.fill();
@@ -1259,7 +1266,7 @@ function nrDraw() {
   // セーブした場所に番号札（マスの左上）
   if (!g.done && g.saves) g.saves.forEach((sp2, i) => {
     if (sp2.at == null || sp2.at < 0) return;
-    const r = Math.max(9, cs * 0.2);
+    const r = Math.max(10, cs * 0.2);
     drawSaveBadge(ctx, (sp2.at % g.W) * cs + r + 2, ((sp2.at / g.W) | 0) * cs + r + 2, i + 1, cs);
   });
 }
@@ -1699,7 +1706,7 @@ const HELP = {
     <div class="ex"><figure><svg viewBox="-1 -1 106 106" width="100%" style="max-width:140px"><rect x="0" y="0" width="26" height="26" fill="#fbf8f1" stroke="#1a1a1a" stroke-width="1"/><text x="13" y="19" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="16" fill="#1a1a1a">3</text><rect x="26" y="0" width="26" height="26" fill="#fbf8f1" stroke="#1a1a1a" stroke-width="1"/><circle cx="39" cy="13" r="2.5" fill="#6b6b6b"/><rect x="52" y="0" width="26" height="26" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1"/><rect x="78" y="0" width="26" height="26" fill="#fbf8f1" stroke="#1a1a1a" stroke-width="1"/><text x="91" y="19" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="16" fill="#1a1a1a">2</text><rect x="0" y="26" width="26" height="26" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1"/><rect x="26" y="26" width="26" height="26" fill="#fbf8f1" stroke="#1a1a1a" stroke-width="1"/><circle cx="39" cy="39" r="2.5" fill="#6b6b6b"/><rect x="52" y="26" width="26" height="26" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1"/><rect x="78" y="26" width="26" height="26" fill="#fbf8f1" stroke="#1a1a1a" stroke-width="1"/><circle cx="91" cy="39" r="2.5" fill="#6b6b6b"/><rect x="0" y="52" width="26" height="26" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1"/><rect x="26" y="52" width="26" height="26" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1"/><rect x="52" y="52" width="26" height="26" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1"/><rect x="78" y="52" width="26" height="26" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1"/><rect x="0" y="78" width="26" height="26" fill="#fbf8f1" stroke="#1a1a1a" stroke-width="1"/><text x="13" y="97" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="16" fill="#1a1a1a">1</text><rect x="26" y="78" width="26" height="26" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1"/><rect x="52" y="78" width="26" height="26" fill="#fbf8f1" stroke="#1a1a1a" stroke-width="1"/><text x="65" y="97" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="16" fill="#1a1a1a">2</text><rect x="78" y="78" width="26" height="26" fill="#fbf8f1" stroke="#1a1a1a" stroke-width="1"/><circle cx="91" cy="91" r="2.5" fill="#6b6b6b"/></svg><figcaption>答えの例（・は白の印）</figcaption></figure></div>
     <ul><li>タップ＝黒 → ・（ここは白の印）→ 消す。「タップで ・白の印」にすると・から</li>
     <li>2×2の黒、数字が2つある島、大きすぎる島、もう広げられないのに小さい島は黄色</li>
-    <li>セーブより後に塗った黒は紺色で出ます</li></ul>`,
+    <li>セーブより後に塗ったマスは斜めの縞模様で出ます</li></ul>`,
 };
 function showHelp(k) {
   $('modal-card').classList.add('helpcard');

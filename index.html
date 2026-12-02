@@ -273,26 +273,26 @@ table{background:var(--paper2)}th{background:#1d2a66}
 
 <div class="tools" id="tools-sl"><div class="row">
   <button class="btn mode" id="sl-mode"><small>MODE</small>線</button>
-  <button class="btn" id="sl-undo"><small>UNDO</small>一手戻す</button>
+  <button class="btn" id="sl-undo"><small>UNDO</small>◀ 戻す</button><button class="btn" id="sl-redo"><small>REDO</small>進む ▶</button>
   <button class="btn" id="sl-hint"><small>HINT</small>ヒント</button>
   <button class="btn blue" id="sl-new"><small>NEW</small>新しい問題</button>
 </div></div>
 <div class="tools" id="tools-mn"><div class="row">
   <button class="btn mode" id="mn-mode"><small>TAP</small>⛏ 掘る</button>
-  <button class="btn" id="mn-undo"><small>UNDO</small>一手戻す</button>
+  <button class="btn" id="mn-undo"><small>UNDO</small>◀ 戻す</button><button class="btn" id="mn-redo"><small>REDO</small>進む ▶</button>
   <button class="btn" id="mn-hint"><small>HINT</small>ヒント</button>
   <button class="btn blue" id="mn-new"><small>NEW</small>新しい盤面</button>
 </div></div>
 
 <div class="tools" id="tools-my"><div class="row">
   <button class="btn mode" id="my-mode"><small>MODE</small>線</button>
-  <button class="btn" id="my-undo"><small>UNDO</small>一手戻す</button>
+  <button class="btn" id="my-undo"><small>UNDO</small>◀ 戻す</button><button class="btn" id="my-redo"><small>REDO</small>進む ▶</button>
   <button class="btn" id="my-hint"><small>HINT</small>ヒント</button>
   <button class="btn blue" id="my-new"><small>NEW</small>新しい問題</button>
 </div></div>
 <div class="tools" id="tools-nr"><div class="row">
   <button class="btn mode" id="nr-mode"><small>TAP</small>■ 黒</button>
-  <button class="btn" id="nr-undo"><small>UNDO</small>一手戻す</button>
+  <button class="btn" id="nr-undo"><small>UNDO</small>◀ 戻す</button><button class="btn" id="nr-redo"><small>REDO</small>進む ▶</button>
   <button class="btn" id="nr-hint"><small>HINT</small>ヒント</button>
   <button class="btn blue" id="nr-new"><small>NEW</small>新しい問題</button>
 </div></div>
@@ -657,6 +657,7 @@ function slCommit(ch) {
   const g = S.sl.game;
   if (!ch.length) return;
   g.undo.push(ch); if (g.undo.length > 500) g.undo.shift();
+  g.redo = []; // 新しい手を打ったら、進める手は消える
   sv.hint = null; sv.wrong = null;
   if (!g.started) { g.started = true; stat(slKey(g.W, g.level)).played++; }
   slCheck(); save(); slDraw();
@@ -713,7 +714,7 @@ function slSaveInfo() {
 $('sl-commit').onclick = () => {
   const g = S.sl.game; if (!g || !g.saves || !g.saves.length) return;
   confirmBox('今の盤面で確定して、セーブ' + g.saves.length + 'こを全部消しますか？<br><small>盤面はそのまま。黄色の札と縞が消えます。消したセーブは戻せません。</small>', () => {
-    g.saves = []; save(); slSaveInfo(); slDraw(); toast('確定しました（セーブを消しました）', 1600);
+    g.saves = []; g.redo = []; save(); slSaveInfo(); slDraw(); toast('確定しました（セーブを消しました）', 1600);
   });
 };
 const sameMarks = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
@@ -747,7 +748,7 @@ $('sl-load').onclick = () => {
   const tgt = g.saves[k].marks, ch = [];
   for (let e = 0; e < g.marks.length; e++) if (g.marks[e] !== tgt[e]) { ch.push([e, g.marks[e], tgt[e]]); g.marks[e] = tgt[e]; }
   // 「戻る」は取り消せない。一手戻すは、そのセーブより前の手を1つずつ戻す（セーブしたときの手の記録に戻す）
-  g.undo = g.saves[k].undo ? g.saves[k].undo.slice() : [];
+  g.undo = g.saves[k].undo ? g.saves[k].undo.slice() : []; g.redo = [];
   sv.hint = null; sv.wrong = null;
   save(); slSaveInfo(); slDraw(); toast('セーブ ' + (k + 1) + ' に戻りました', 1500);
 };
@@ -755,7 +756,17 @@ $('sl-undo').onclick = () => {
   const g = S.sl.game; if (!g || g.done) return;
   const ch = g.undo.pop(); if (!ch) { toast('戻せる手がありません'); return; }
   for (let i = ch.length - 1; i >= 0; i--) g.marks[ch[i][0]] = ch[i][1];
+  (g.redo || (g.redo = [])).push(ch);
   sv.hint = null; sv.wrong = null; save(); slDraw();
+};
+// 一手進む：戻した手をやり直す
+$('sl-redo').onclick = () => {
+  const g = S.sl.game; if (!g || g.done) return;
+  const ch = g.redo && g.redo.pop(); if (!ch) { toast('進める手がありません'); return; }
+  for (let i = 0; i < ch.length; i++) g.marks[ch[i][0]] = ch[i][2];
+  g.undo.push(ch);
+  sv.hint = null; sv.wrong = null;
+  slCheck(); save(); slDraw();
 };
 $('sl-hint').onclick = () => {
   const g = S.sl.game; if (!g || g.done) return;
@@ -778,7 +789,7 @@ function restartMarks(key, view, redraw) {
   confirmBox('この問題を最初からやり直しますか？<br><small>一手戻すで元に戻せます。時間とセーブはそのまま。</small>', () => {
     const ch = [];
     for (let i = 0; i < g.marks.length; i++) if (g.marks[i] !== 0) { ch.push([i, g.marks[i], 0]); g.marks[i] = 0; }
-    g.undo.push(ch); if (g.undo.length > 500) g.undo.shift();
+    g.undo.push(ch); if (g.undo.length > 500) g.undo.shift(); g.redo = [];
     view.hint = null; view.wrong = null;
     save(); redraw(); toast('最初に戻しました', 1500);
   });
@@ -1055,6 +1066,7 @@ function myCommit(ch) {
   const g = S.my.game;
   if (!ch.length) return;
   g.undo.push(ch); if (g.undo.length > 500) g.undo.shift();
+  g.redo = []; // 新しい手を打ったら、進める手は消える
   yv.hint = null; yv.wrong = null;
   if (!g.started) { g.started = true; stat(myKey(g.W + 1, g.level)).played++; }
   myCheck(); save(); myDraw();
@@ -1111,7 +1123,7 @@ function mySaveInfo() {
 $('my-commit').onclick = () => {
   const g = S.my.game; if (!g || !g.saves || !g.saves.length) return;
   confirmBox('今の盤面で確定して、セーブ' + g.saves.length + 'こを全部消しますか？<br><small>盤面はそのまま。黄色の札と縞が消えます。消したセーブは戻せません。</small>', () => {
-    g.saves = []; save(); mySaveInfo(); myDraw(); toast('確定しました（セーブを消しました）', 1600);
+    g.saves = []; g.redo = []; save(); mySaveInfo(); myDraw(); toast('確定しました（セーブを消しました）', 1600);
   });
 };
 $('my-save').onclick = () => {
@@ -1133,7 +1145,7 @@ $('my-load').onclick = () => {
   const tgt = g.saves[k].marks, ch = [];
   for (let e = 0; e < g.marks.length; e++) if (g.marks[e] !== tgt[e]) { ch.push([e, g.marks[e], tgt[e]]); g.marks[e] = tgt[e]; }
   // 「戻る」は取り消せない。一手戻すは、そのセーブより前の手を1つずつ戻す（セーブしたときの手の記録に戻す）
-  g.undo = g.saves[k].undo ? g.saves[k].undo.slice() : [];
+  g.undo = g.saves[k].undo ? g.saves[k].undo.slice() : []; g.redo = [];
   yv.hint = null; yv.wrong = null;
   save(); mySaveInfo(); myDraw(); toast('セーブ ' + (k + 1) + ' に戻りました', 1500);
 };
@@ -1141,7 +1153,17 @@ $('my-undo').onclick = () => {
   const g = S.my.game; if (!g || g.done) return;
   const ch = g.undo.pop(); if (!ch) { toast('戻せる手がありません'); return; }
   for (let i = ch.length - 1; i >= 0; i--) g.marks[ch[i][0]] = ch[i][1];
+  (g.redo || (g.redo = [])).push(ch);
   yv.hint = null; yv.wrong = null; save(); myDraw();
+};
+// 一手進む：戻した手をやり直す
+$('my-redo').onclick = () => {
+  const g = S.my.game; if (!g || g.done) return;
+  const ch = g.redo && g.redo.pop(); if (!ch) { toast('進める手がありません'); return; }
+  for (let i = 0; i < ch.length; i++) g.marks[ch[i][0]] = ch[i][2];
+  g.undo.push(ch);
+  yv.hint = null; yv.wrong = null;
+  myCheck(); save(); myDraw();
 };
 $('my-hint').onclick = () => {
   const g = S.my.game; if (!g || g.done) return;
@@ -1332,6 +1354,7 @@ rv.cv.addEventListener('pointercancel', (ev) => { rd = null; nrTouches.delete(ev
 function nrCommit(ch) {
   const g = S.nr.game;
   g.undo.push(ch); if (g.undo.length > 500) g.undo.shift();
+  g.redo = []; // 新しい手を打ったら、進める手は消える
   rv.hint = null; rv.wrong = null;
   if (!g.started) { g.started = true; stat(nrKey(g.W, g.level)).played++; }
 }
@@ -1363,7 +1386,7 @@ function nrSaveInfo() {
 $('nr-commit').onclick = () => {
   const g = S.nr.game; if (!g || !g.saves || !g.saves.length) return;
   confirmBox('今の盤面で確定して、セーブ' + g.saves.length + 'こを全部消しますか？<br><small>盤面はそのまま。黄色の札と縞が消えます。消したセーブは戻せません。</small>', () => {
-    g.saves = []; save(); nrSaveInfo(); nrDraw(); toast('確定しました（セーブを消しました）', 1600);
+    g.saves = []; g.redo = []; save(); nrSaveInfo(); nrDraw(); toast('確定しました（セーブを消しました）', 1600);
   });
 };
 $('nr-save').onclick = () => {
@@ -1384,7 +1407,7 @@ $('nr-load').onclick = () => {
   const tgt = g.saves[k].marks, ch = [];
   for (let c = 0; c < g.marks.length; c++) if (g.marks[c] !== tgt[c]) { ch.push([c, g.marks[c], tgt[c]]); g.marks[c] = tgt[c]; }
   // 「戻る」は取り消せない。一手戻すは、そのセーブより前の手を1つずつ戻す（セーブしたときの手の記録に戻す）
-  g.undo = g.saves[k].undo ? g.saves[k].undo.slice() : [];
+  g.undo = g.saves[k].undo ? g.saves[k].undo.slice() : []; g.redo = [];
   rv.hint = null; rv.wrong = null;
   save(); nrSaveInfo(); nrDraw(); toast('セーブ ' + (k + 1) + ' に戻りました', 1500);
 };
@@ -1392,7 +1415,17 @@ $('nr-undo').onclick = () => {
   const g = S.nr.game; if (!g || g.done) return;
   const ch = g.undo.pop(); if (!ch) { toast('戻せる手がありません'); return; }
   for (let i = ch.length - 1; i >= 0; i--) g.marks[ch[i][0]] = ch[i][1];
+  (g.redo || (g.redo = [])).push(ch);
   rv.hint = null; rv.wrong = null; save(); nrDraw();
+};
+// 一手進む：戻した手をやり直す
+$('nr-redo').onclick = () => {
+  const g = S.nr.game; if (!g || g.done) return;
+  const ch = g.redo && g.redo.pop(); if (!ch) { toast('進める手がありません'); return; }
+  for (let i = 0; i < ch.length; i++) g.marks[ch[i][0]] = ch[i][2];
+  g.undo.push(ch);
+  rv.hint = null; rv.wrong = null;
+  nrAfter();
 };
 $('nr-hint').onclick = () => {
   const g = S.nr.game; if (!g || g.done) return;
@@ -1538,7 +1571,7 @@ let mnBusy = false;
 function mnRecord(ch, lostPrev) {
   const g = S.mn.game;
   if (!ch.length) return;
-  g.undo.push({ ch, lostPrev }); if (g.undo.length > 500) g.undo.shift();
+  g.undo.push({ ch, lostPrev }); if (g.undo.length > 500) g.undo.shift(); g.redo = [];
   mv.hint = null; mv.wrongFlags = null;
   if (!g.started) { g.started = true; stat(mKey(g.level, g.dens || 1)).played++; }
 }
@@ -1626,7 +1659,7 @@ $('mn-reset').onclick = () => {
     let first = g.first;
     if (first == null) { const n = nums(); first = n.findIndex((v, i) => v === 0 && !g.mines[i]); }
     if (first >= 0) mnOpen(first, ch);
-    g.undo.push({ ch, lostPrev: -1, resetLost: lostPrev }); if (g.undo.length > 500) g.undo.shift();
+    g.undo.push({ ch, lostPrev: -1, resetLost: lostPrev }); if (g.undo.length > 500) g.undo.shift(); g.redo = [];
     mv.hint = null; mv.wrongFlags = null;
     save(); mnDraw(); mnStatus(); toast('最初に戻しました', 1500);
   });
@@ -1634,12 +1667,24 @@ $('mn-reset').onclick = () => {
 function mnUndo() {
   const g = S.mn.game; if (!g || g.done) return;
   const u = g.undo.pop(); if (!u) { toast('戻せる手がありません'); return; }
+  // 進むのために、戻す前の様子を覚えておく
+  (g.redo || (g.redo = [])).push({ u, after: u.ch.map(([c]) => [c, g.cells[c]]), lostAfter: g.lost });
   for (let i = u.ch.length - 1; i >= 0; i--) g.cells[u.ch[i][0]] = u.ch[i][1];
   if (g.lost >= 0) { g.lost = -1; g.assist = true; }
   if (u.resetLost != null && u.resetLost >= 0) g.lost = u.resetLost; // 「最初から」を取り消したら、地雷を踏んだ状態に戻す
   mv.hint = null; mv.wrongFlags = null;
   save(); mnDraw(); mnStatus();
 }
+// 一手進む：戻した手をやり直す
+function mnRedo() {
+  const g = S.mn.game; if (!g || g.done) return;
+  const r = g.redo && g.redo.pop(); if (!r) { toast('進める手がありません'); return; }
+  for (const [c, st] of r.after) g.cells[c] = st;
+  g.lost = r.lostAfter; g.undo.push(r.u);
+  mv.hint = null; mv.wrongFlags = null;
+  mnAfter();
+}
+$('mn-redo').onclick = mnRedo;
 // 長押し＝反対の操作
 let md = null;
 mv.cv.addEventListener('contextmenu', (ev) => ev.preventDefault());

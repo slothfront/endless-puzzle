@@ -146,6 +146,8 @@ nav.tabs button.on{background:transparent;color:#fff;box-shadow:inset 0 -3px 0 v
 .status{color:var(--sub)}
 .status b{font-weight:700;color:#fff;text-shadow:0 0 10px rgba(91,155,255,.7)}
 .status .tag{border-radius:6px;background:var(--paper2);color:var(--black)}
+.status .best{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;opacity:.85;white-space:nowrap}
+.status .best b{font-size:13px;margin-left:3px}
 .status .tag.assist{background:#3a3210;color:var(--yellow);border-color:var(--yellow)}
 .saverow span{color:var(--sub)}
 .board{border-radius:14px;background:var(--b-bg);box-shadow:0 0 0 1px rgba(91,155,255,.15),0 0 40px -10px rgba(91,155,255,.6)}
@@ -184,7 +186,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
       <div class="seg" id="sl-level"><button data-v="1">かんたん</button><button data-v="2">ふつう</button><button data-v="3">むずかしい</button></div>
       <div class="seg" id="sl-size"><button data-v="6">6×6</button><button data-v="8">8×8</button><button data-v="10">10×10</button></div>
     </div>
-    <div class="status"><span>Time</span><b id="sl-time">0:00</b><span class="tag" id="sl-tag"></span><button class="qbtn" data-help="sl">？</button></div>
+    <div class="status"><span>Time</span><b id="sl-time">0:00</b><span class="best" id="sl-best"></span><span class="tag" id="sl-tag"></span><button class="qbtn" data-help="sl">？</button></div>
     <div class="saverow"><button class="btn" id="sl-save"><small>SAVE</small>セーブ</button><button class="btn" id="sl-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="sl-reset"><small>RESET</small>最初から</button><span id="sl-saveinfo">セーブなし</span></div>
     <div class="board" id="sl-board" data-noptr><canvas id="s-canvas"></canvas>
       <div class="busy" id="sl-busy"><div class="spin"></div><div>問題を作っています…<br><small>答えが1つに決まるか確かめています</small></div></div>
@@ -197,7 +199,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
       <div class="seg tapsel" id="mn-dens"><span>地雷</span><button data-v="1">ふつう</button><button data-v="2">少なめ</button><button data-v="3">とても少なめ</button></div>
       <div class="seg tapsel" id="mn-tap"><span>タップで</span><button data-v="open">⛏ 掘る</button><button data-v="flag"><svg class="fi" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3v14M4 17h8" stroke="#1a1a1a" stroke-width="2.2"/><path d="M8 3l9 4-9 4z" fill="#1d4ed8" stroke="#1a1a1a" stroke-width="1"/></svg> 旗を立てる</button></div>
     </div>
-    <div class="status"><span>Time</span><b id="mn-time">0:00</b><span>Mines</span><b id="mn-left">0</b><span class="tag" id="mn-tag"></span><button class="qbtn" data-help="mn">？</button></div>
+    <div class="status"><span>Time</span><b id="mn-time">0:00</b><span>Mines</span><b id="mn-left">0</b><span class="best" id="mn-best"></span><span class="tag" id="mn-tag"></span><button class="qbtn" data-help="mn">？</button></div>
     <div class="saverow"><button class="btn" id="mn-reset"><small>RESET</small>最初から</button></div>
     <div class="board" id="mn-board" data-noptr><canvas id="m-canvas"></canvas>
       <div class="busy" id="mn-busy"><div class="spin"></div><div>盤面を作っています…<br><small>当てずっぽうなしで解けるか確かめています</small></div></div>
@@ -209,7 +211,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
       <div class="seg" id="my-level"><button data-v="1">かんたん</button><button data-v="2">ふつう</button><button data-v="3">むずかしい</button></div>
       <div class="seg" id="my-size"><button data-v="6">6×6</button><button data-v="8">8×8</button><button data-v="10">10×10</button></div>
     </div>
-    <div class="status"><span>Time</span><b id="my-time">0:00</b><span class="tag" id="my-tag"></span><button class="qbtn" data-help="my">？</button></div>
+    <div class="status"><span>Time</span><b id="my-time">0:00</b><span class="best" id="my-best"></span><span class="tag" id="my-tag"></span><button class="qbtn" data-help="my">？</button></div>
     <div class="saverow"><button class="btn" id="my-save"><small>SAVE</small>セーブ</button><button class="btn" id="my-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="my-reset"><small>RESET</small>最初から</button><span id="my-saveinfo">セーブなし</span></div>
     <div class="board" id="my-board" data-noptr><canvas id="y-canvas"></canvas>
       <div class="busy" id="my-busy"><div class="spin"></div><div>問題を作っています…<br><small>答えが1つに決まるか確かめています（10×10は少し時間がかかります）</small></div></div>
@@ -222,7 +224,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
       <div class="seg" id="nr-size"><button data-v="6">6×6</button><button data-v="8">8×8</button><button data-v="10">10×10</button></div>
       <div class="seg tapsel" id="nr-tap"><span>タップで</span><button data-v="black">■ 黒く塗る</button><button data-v="dot">・ 白の印</button></div>
     </div>
-    <div class="status"><span>Time</span><b id="nr-time">0:00</b><span class="tag" id="nr-tag"></span><button class="qbtn" data-help="nr">？</button></div>
+    <div class="status"><span>Time</span><b id="nr-time">0:00</b><span class="best" id="nr-best"></span><span class="tag" id="nr-tag"></span><button class="qbtn" data-help="nr">？</button></div>
     <div class="saverow"><button class="btn" id="nr-save"><small>SAVE</small>セーブ</button><button class="btn" id="nr-load"><small>BACK</small>セーブまで戻る</button><button class="btn" id="nr-reset"><small>RESET</small>最初から</button><span id="nr-saveinfo">セーブなし</span></div>
     <div class="board" id="nr-board" data-noptr><canvas id="r-canvas"></canvas>
       <div class="busy" id="nr-busy"><div class="spin"></div><div>問題を作っています…<br><small>答えが1つに決まるか確かめています（10×10は少し時間がかかります）</small></div></div>
@@ -252,7 +254,7 @@ table{background:var(--paper2)}th{background:#1d2a66}
         <li>辺をタップ＝線（もう一度で×、もう一度で消す）。指2本で拡大・指でずらしても線は引かれません</li>
         <li>盤目は最初から薄く出ています。線を引いて、もう引けなくなった辺（線が2本集まった点から出る辺・数字の数だけ線を引き終えたマスの辺・どこにもつながらない行き止まりの辺）の盤目は自動で消えます。線を引くと輪が閉じてしまう辺には×が出て、線は引けません（答えが完成する最後の1本は引けます）</li>
         <li>「×」モードでタップ＝線が来ない印（線モードでも、線をもう一度タップすると×）</li>
-        <li><b>セーブ</b>＝今の盤面を覚える。セーブした時に最後に触った所に<b>黄色の番号札</b>（1・2…）が付きます。<b>戻る</b>＝最後のセーブまで一気に戻る（もう一度押すと、その前のセーブへ）。戻ったあとの「一手戻す」は、セーブより前の手を1つずつ戻します（「戻る」自体は取り消せません）。セーブより後に引いた線は水色で出ます（仮定を試すときに便利）</li>
+        <li><b>セーブ</b>＝今の盤面を覚える。セーブした時に最後に触った所に<b>黄色の番号札</b>（1・2…）が付きます。<b>戻る</b>＝最後のセーブまで一気に戻る（もう一度押すと、その前のセーブへ）。戻ったあとの「一手戻す」は、セーブより前の手を1つずつ戻します（「戻る」自体は取り消せません）。セーブより後に引いた線は切れ目のある線（縞）で出ます（仮定を試すときに便利）</li>
         <li>数字の線が多すぎる・×が多すぎるマスは黄色になります</li>
       </ul>
       <p><b>マインスイーパー</b>：地雷のないマスを全部開けばクリア。数字は周りの8マスにある地雷の数。</p>
@@ -324,6 +326,8 @@ function save(now) {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(true); });
 window.addEventListener('pagehide', () => save(true));
 
+// 今の設定のベスト（ヒント・補助なしで解いた一番速い時間）
+function showBest(id, k) { const b = (S.stats[k] || {}).best; const el = document.getElementById(id); if (el) el.innerHTML = 'BEST<b>' + (b == null ? '—' : fmt(b)) + '</b>'; }
 function stat(k) { return S.stats[k] || (S.stats[k] = { played: 0, cleared: 0, best: null, sum: 0, assisted: 0 }); }
 function fmt(ms) {
   if (ms == null) return '—';
@@ -474,6 +478,7 @@ function slLayout() {
 }
 function slStatus() {
   const g = S.sl.game; if (!g) return;
+  showBest('sl-best', slKey(g.W, g.level));
   $('sl-time').textContent = fmt(g.t);
   const tag = $('sl-tag');
   tag.textContent = LV[g.level] + ' ' + g.W + '×' + g.H + (g.assist ? '・ヒント使用' : '');
@@ -561,11 +566,14 @@ function slDraw() {
   for (let e = 0; e < G.E; e++) {
     if (g.marks[e] <= 0) continue;
     const [x1, y1, x2, y2] = ex(e);
-    // セーブポイントより後に引いた線は水色（仮の線）
-    ctx.strokeStyle = g.done ? C.done : (sp && sp[e] !== 1 ? C.line2 : C.line);
+    // セーブより後に引いた線は縞（切れ目のある線）。色の濃さでなく模様で見分ける
+    const post = !g.done && sp && sp[e] !== 1;
+    ctx.strokeStyle = g.done ? C.done : C.line;
     ctx.lineWidth = Math.max(4, cs * 0.13);
+    ctx.setLineDash(post ? [Math.max(5, cs * 0.16), Math.max(4, cs * 0.11)] : []); ctx.lineCap = post ? 'butt' : 'round';
     ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = C.glow;   // 線の光（--b-glow・0なら光らない）
     ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineCap = 'round';
   }
   ctx.shadowBlur = 0;
   // 点（3本以上集まった点は黄色の丸）
@@ -834,6 +842,7 @@ function myLayout() {
 }
 function myStatus() {
   const g = S.my.game; if (!g) return;
+  showBest('my-best', myKey(g.W + 1, g.level));
   $('my-time').textContent = fmt(g.t);
   const tag = $('my-tag');
   tag.textContent = LV[g.level] + ' ' + (g.W + 1) + '×' + (g.H + 1) + (g.assist ? '・ヒント使用' : '');
@@ -922,11 +931,14 @@ function myDraw() {
   for (let e = 0; e < G.E; e++) {
     if (g.marks[e] <= 0) continue;
     const [x1, y1, x2, y2] = ex(e);
-    // セーブポイントより後に引いた線は水色（仮の線）
-    ctx.strokeStyle = g.done ? C.done : (sp && sp[e] !== 1 ? C.line2 : C.line);
+    // セーブより後に引いた線は縞（切れ目のある線）。色の濃さでなく模様で見分ける
+    const post = !g.done && sp && sp[e] !== 1;
+    ctx.strokeStyle = g.done ? C.done : C.line;
     ctx.lineWidth = Math.max(4, cs * 0.13);
+    ctx.setLineDash(post ? [Math.max(5, cs * 0.16), Math.max(4, cs * 0.11)] : []); ctx.lineCap = post ? 'butt' : 'round';
     ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = C.glow;   // 線の光（--b-glow・0なら光らない）
     ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineCap = 'round';
   }
   ctx.shadowBlur = 0;
   // 丸（決まりに合わない丸は黄色のふち）と、3本以上集まった点
@@ -960,10 +972,14 @@ function myDraw() {
     const a = G.edgeVerts[2 * e], b = G.edgeVerts[2 * e + 1];
     if (!g.circ[a] && !g.circ[b]) continue;
     const [x1, y1, x2, y2] = ex(e);
-    ctx.strokeStyle = g.done ? C.done : (sp && sp[e] !== 1 ? C.line2 : C.line);
+    // セーブより後に引いた線は縞（切れ目のある線）。色の濃さでなく模様で見分ける
+    const post = !g.done && sp && sp[e] !== 1;
+    ctx.strokeStyle = g.done ? C.done : C.line;
     ctx.lineWidth = Math.max(4, cs * 0.13);
+    ctx.setLineDash(post ? [Math.max(5, cs * 0.16), Math.max(4, cs * 0.11)] : []); ctx.lineCap = post ? 'butt' : 'round';
     ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = C.glow;   // 線の光（--b-glow・0なら光らない）
     ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineCap = 'round';
   }
   ctx.shadowBlur = 0;
   // セーブした場所に番号札
@@ -1191,6 +1207,7 @@ function nrLayout() {
 }
 function nrStatus() {
   const g = S.nr.game; if (!g) return;
+  showBest('nr-best', nrKey(g.W, g.level));
   $('nr-time').textContent = fmt(g.t);
   const tag = $('nr-tag');
   tag.textContent = LV[g.level] + ' ' + g.W + '×' + g.H + (g.assist ? '・ヒント使用' : '');
@@ -1421,6 +1438,7 @@ function mnLayout() {
 }
 function mnStatus() {
   const g = S.mn.game; if (!g) return;
+  showBest('mn-best', mKey(g.level, g.dens || 1));
   $('mn-time').textContent = fmt(g.t);
   let f = 0; for (const c of g.cells) if (c === 2) f++;
   $('mn-left').textContent = g.M - f;
